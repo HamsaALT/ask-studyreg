@@ -1,0 +1,21 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: ask-studyreg-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-studyreg}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-studyreg}
+      POSTGRES_DB: ${POSTGRES_DB:-studyreg}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
